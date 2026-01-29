@@ -7,7 +7,7 @@
 
     <groupId>com.aigc</groupId>
     <artifactId>aigc-metadata-tool</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <packaging>jar</packaging>
 
     <name>AIGC Metadata Tool</name>

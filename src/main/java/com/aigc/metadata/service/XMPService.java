@@ -51,21 +51,54 @@ public class XMPService {
             return false;
         }
         
-        String fileName = imageFile.getName().toLowerCase();
-        
         try {
-            if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")) {
+            // Detect actual file format instead of relying solely on extension
+            String actualFormat = detectImageFormat(imageFile);
+            
+            if (actualFormat == null) {
+                logger.warn("Cannot detect image format for: {}. Skipping.", imageFile.getName());
+                return false;
+            }
+            
+            logger.debug("Detected format: {} for file: {}", actualFormat, imageFile.getName());
+            
+            if ("jpeg".equalsIgnoreCase(actualFormat) || "jpg".equalsIgnoreCase(actualFormat)) {
                 return writeMetadataToJPEG(imageFile, metadata);
-            } else if (fileName.endsWith(".png")) {
+            } else if ("png".equalsIgnoreCase(actualFormat)) {
                 return writeMetadataToPNG(imageFile, metadata);
             } else {
-                logger.warn("Unsupported file format: {}. Skipping.", fileName);
+                logger.warn("Unsupported file format: {}. Skipping.", actualFormat);
                 return false;
             }
         } catch (Exception e) {
             logger.error("Failed to write metadata to {}: {}", imageFile.getAbsolutePath(), e.getMessage(), e);
             return false;
         }
+    }
+    
+    /**
+     * Detect actual image format by reading file content
+     * 
+     * @param imageFile Image file to detect
+     * @return Format name (jpeg, png, etc.) or null if cannot detect
+     */
+    private String detectImageFormat(File imageFile) {
+        try (ImageInputStream iis = ImageIO.createImageInputStream(imageFile)) {
+            if (iis == null) {
+                return null;
+            }
+            
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(iis);
+            if (readers.hasNext()) {
+                ImageReader reader = readers.next();
+                String format = reader.getFormatName();
+                reader.dispose();
+                return format;
+            }
+        } catch (IOException e) {
+            logger.debug("Failed to detect image format: {}", e.getMessage());
+        }
+        return null;
     }
     
     /**

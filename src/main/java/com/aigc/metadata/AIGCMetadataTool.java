@@ -69,7 +69,7 @@ public class AIGCMetadataTool {
     
     private static void printBanner() {
         System.out.println("╔════════════════════════════════════════════════════════════╗");
-        System.out.println("║         AIGC Metadata Tool v1.0.1                          ║");
+        System.out.println("║         AIGC Metadata Tool v1.0.2                          ║");
         System.out.println("║         GB 45438-2025 Compliance Tool                      ║");
         System.out.println("╚════════════════════════════════════════════════════════════╝");
         System.out.println();
